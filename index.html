@@ -27,6 +27,8 @@
   .toolbar button.icon-btn { padding: 3px; display: flex; align-items: center; }
   .toolbar button.icon-btn img { width: 22px; height: 22px; object-fit: contain; }
   .toolbar button.active { background: #357070; border-color: #7fd4d4; box-shadow: 0 0 8px rgba(127,212,212,.5); }
+  .toolbar button.labeled { padding: 4px 10px 4px 5px; display: flex; align-items: center; gap: 6px; }
+  .toolbar button.labeled img { width: 22px; height: 22px; object-fit: contain; }
 
   .skill-panel { background-color: #272627; border: 1px solid #141414; border-radius: 10px; padding: 10px; }
   .skill-panel h2 { font-size: 14px; color: #bbb; margin: 2px 2px 10px 2px; font-weight: 600; }
@@ -66,6 +68,21 @@
   .bar-controls-vertical button:disabled { opacity: .3; cursor: default; background: #262626; border-color: #3a3a3a; }
   .bar-controls-vertical button.clear-btn { background: #432c2c; border-color: #7a4a4a; color: #f0d9d9; }
   .bar-controls-vertical button.clear-btn:hover { background: #5a3838; }
+  .bar-row.has-rebuild-btn { position: relative; }
+  .rebuild-btn {
+    position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 20px; padding: 0; line-height: 1; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(16,36,38,.92); color: #9fe0e0; opacity: .8;
+    border: 1px solid #5a8a8a; border-radius: 50%;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: background .12s, transform .12s, opacity .12s, border-color .12s, color .12s;
+  }
+  .rebuild-btn:hover { background: #2f5f62; opacity: 1; transform: translateY(-50%) scale(1.1); }
+  .rebuild-btn.active {
+    background: #5a4620; color: #ffe9a8; border-color: #d8b15a; opacity: 1;
+    box-shadow: 0 0 0 1px rgba(216,177,90,.35);
+  }
   .slot-count { font-size: 11px; color: #888; text-align: center; letter-spacing: .3px; }
 
   .logos-bar {
@@ -209,7 +226,19 @@
   .bars-wrap { display:flex; gap:10px; align-items:flex-start; }
   .bar-col { display:flex; flex-direction:column; align-items:center; position:relative; }
   .bar-col .logos-bar { margin-top:6px; }
-  .bar-head { display:none; position:absolute; top:-22px; left:42px; width:216px; height:18px;
+  .bar-row.has-row-copy { position:relative; }
+  .row-copy {
+    position:absolute; right:1px; top:50%; transform:translateY(-50%);
+    width:17px; height:17px; padding:0; line-height:1; z-index:5;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(16,36,38,.92); color:#d8f4f4;
+    border:1px solid #7fd4d4; border-radius:50%;
+    font-size:11px; cursor:pointer;
+    transition:background .12s, transform .12s, opacity .12s;
+  }
+  .row-copy:hover { background:#2f5f62; transform:translateY(-50%) scale(1.12); }
+  .row-copy:disabled { opacity:.25; cursor:default; background:rgba(16,36,38,.92); }
+  .bar-head { display:none; position:absolute; top:-22px; left:42px; width:auto; height:18px;
     line-height:18px; font-size:11px; letter-spacing:1.2px; color:#c9a55f;
     text-transform:uppercase; font-weight:700; text-align:left; white-space:nowrap;
     z-index:6; pointer-events:none; }
@@ -246,7 +275,7 @@
   .pct-cell.pct-70 { color:#f2ecc0; border-color:#c9bb60; }
   .pct-cell.pct-50 { color:#ffd9ae; border-color:#cf9050; }
   .pct-cell.pct-30 { color:#ffc4c4; border-color:#cc7070; }
-  .pct-cell.pct-take { color:#9fe0e0; border-color:#3d8484; background:#1d3030; cursor:default; }
+  .pct-cell.pct-take { color:#9fe0e0; border-color:#3d8484; background:#1d3030; cursor:pointer; }
   .pct-spacer { height:3px; flex-shrink:0; }
   .cs-src { display:inline-flex; align-items:center; gap:2px; margin-left:4px; vertical-align:-2px; opacity:.85; }
   .cs-src img { width:13px; height:13px; object-fit:contain; }
@@ -262,6 +291,7 @@
     .subtitle { display: none; }
     .toolbar { margin-bottom: 10px; }
     .toolbar button#btnLang { padding: 8px 14px; font-size: 14px; }
+    .mobile-action-row #btnManipulator { flex-basis: 100%; }
     .main-area, .layout { width: 100%; }
     .layout { flex-direction: column; align-items: stretch; gap: 14px; }
     .mobile-action-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -284,6 +314,8 @@
     .bars-wrap { order: 2; flex-direction: row; }
     .logos-bar { width: auto; min-width: 96px; }
     .bar-row { gap: 8px; }
+    .bar-row.has-row-copy { padding-right: 20px; }
+    .bar-row.has-rebuild-btn { padding-right: 26px; }
     .bar-empty { max-width: 90px; }
     .splitter-panel { order: 3; width: 100%; }
     .bottom-row .selected-panel { display: none; }
@@ -353,10 +385,12 @@
 <div class="main-area">
 <div class="toolbar">
   <button id="btnLang" title="Language / Sprache">&#127760;</button>
+  <button id="btnBar2" title="BA Prepare" class="icon-btn labeled"><img src="divers/BAprepare.png" alt="BA Prepare"><span></span></button>
+  <button id="btnSplitters" title="Splitter ein-/ausblenden" class="icon-btn labeled"><img src="divers/logo.png" alt="Splitter"><span></span></button>
+  <button id="btnManipulator" class="labeled" title="Logos-Manipulator"><img src="divers/manipulator.svg" alt=""><span></span></button>
   <button id="btnExportPng" class="primary"></button>
   <button id="btnCopyPng" class="primary"></button>
-  <button id="btnSplitters" title="Splitter ein-/ausblenden" class="icon-btn"><img src="divers/logo.png" alt="Splitter"></button>
-  <button id="btnBar2" title="BA Prepare" class="icon-btn"><img src="divers/BAprepare.png" alt="BA Prepare"></button>
+  <button id="btnShareLink" class="primary"></button>
 </div>
 <div class="layout">
   <div class="logo-panel">
@@ -416,13 +450,72 @@
 <div id="tooltip"></div>
 
 <script src="data.js"></script>
+<script src="lang/en.js?v=9"></script>
+<script src="lang/de.js?v=9"></script>
+<script src="lang/fr.js?v=9"></script>
+<script src="lang/ja.js?v=9"></script>
 
 <script>
   const ACTIONS_DIR = "logos_icons";
   const FRAGMENTS_DIR = "logos_fragment_icons";
   const CLASS_ROLE_DIR = "class_role";
 
-  let LANG = (navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en";
+  /* ---------------- Sprachverwaltung ----------------
+     Alle Sprachen liegen in lang/<code>.js und registrieren sich in
+     window.LOGOS_LANGUAGES. Fehlende Texte werden aus lang/en.js ergänzt. */
+  const LANG_REGISTRY = window.LOGOS_LANGUAGES || {};
+  const FALLBACK_LANG = "en";
+  const LANG_CODES = Object.keys(LANG_REGISTRY).length
+    ? Object.keys(LANG_REGISTRY)
+    : [FALLBACK_LANG];
+
+  function detectLanguage() {
+    const wanted = (navigator.language || FALLBACK_LANG).toLowerCase();
+    const exact = LANG_CODES.find(function(c) { return c === wanted; });
+    if (exact) return exact;
+    const base = wanted.split("-")[0];
+    const partial = LANG_CODES.find(function(c) { return c === base; });
+    return partial || (LANG_REGISTRY[FALLBACK_LANG] ? FALLBACK_LANG : LANG_CODES[0]);
+  }
+
+  let LANG = detectLanguage();
+
+  function langPack(code) {
+    return LANG_REGISTRY[code] || LANG_REGISTRY[FALLBACK_LANG] || {};
+  }
+  function curPack() { return langPack(LANG); }
+  function fallbackPack() { return langPack(FALLBACK_LANG); }
+
+  function lookup(objName, key) {
+    const cur = curPack()[objName];
+    if (cur && Object.prototype.hasOwnProperty.call(cur, key)) return cur[key];
+    const fb = fallbackPack()[objName];
+    if (fb && Object.prototype.hasOwnProperty.call(fb, key)) return fb[key];
+    return undefined;
+  }
+
+  function trSkill(key) {
+    const cur = (curPack().skills || {})[key] || {};
+    const fb = (fallbackPack().skills || {})[key] || {};
+    return { name: cur.name || fb.name || key, desc: cur.desc || fb.desc || "" };
+  }
+  function trName(key) { return trSkill(key).name; }
+  function trFragment(key) { return lookup("fragments", key) || key; }
+  function trLogo(key) { return lookup("logograms", key) || key; }
+  function trRole(key) { return lookup("roles", key) || key; }
+  function trClass(key) { return lookup("classes", key) || key; }
+  function trSources(key) {
+    const cur = curPack().logogramSources;
+    if (cur && cur[key] && cur[key].length) return cur[key];
+    const fb = fallbackPack().logogramSources;
+    return (fb && fb[key]) || [];
+  }
+  function t(key) {
+    const cur = curPack().ui && curPack().ui[key];
+    if (cur !== undefined) return cur;
+    const fb = fallbackPack().ui && fallbackPack().ui[key];
+    return fb !== undefined ? fb : key;
+  }
 
   const ROLES = [];
   (function parseRoles() {
@@ -431,10 +524,10 @@
       if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) continue;
       const parts = trimmed.split("|").map(p => p.trim().replace(/^"|"$/g, ""));
       if (parts.length < 2 || !parts[0]) continue;
-      ROLES.push({ file: parts[0], nameEn: parts[1], nameDe: parts[2] || parts[1] });
+      ROLES.push({ file: parts[0], nameEn: parts[1] });
     }
   })();
-  function roleDisplayName(role) { return LANG === "de" ? role.nameDe : role.nameEn; }
+  function roleDisplayName(role) { return trRole(role.nameEn); }
 
   const CLASSES = {};
   (function parseClasses() {
@@ -443,14 +536,13 @@
       if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) continue;
       const parts = trimmed.split("|").map(p => p.trim().replace(/^"|"$/g, ""));
       if (parts.length < 2 || !parts[0]) continue;
-      CLASSES[parts[1].toLowerCase()] = { file: parts[0], nameDe: parts[2] || parts[1], role: parts[3] || "" };
+      CLASSES[parts[1].toLowerCase()] = { file: parts[0], nameEn: parts[1], role: parts[2] || "" };
     }
   })();
   function classEntry(name) { return CLASSES[name.trim().toLowerCase()] || null; }
   function classDisplay(name) {
     const e = classEntry(name);
-    if (LANG === "de") return e ? e.nameDe : name.trim();
-    return name.trim();
+    return e ? trClass(e.nameEn) : name.trim();
   }
   function classRoleKey(name) {
     const e = classEntry(name);
@@ -462,7 +554,7 @@
     for (const cls of clsList) {
       const c = cls.trim().toLowerCase();
       const roleMatch = ROLES.find(function(r) {
-        return r.nameEn.toLowerCase() === c || r.nameDe.toLowerCase() === c;
+        return r.nameEn.toLowerCase() === c;
       });
       if (roleMatch) {
         const rk = roleMatch.nameEn.toLowerCase();
@@ -498,8 +590,8 @@
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) continue;
       const parts = trimmed.split("|").map(p => p.trim().replace(/^"|"$/g, ""));
-      if (parts.length < 3 || !parts[0] || !parts[1]) continue;
-      FRAGMENTS.push({ file: parts[0], nameEn: parts[1], nameDe: parts[2] || parts[1] });
+      if (parts.length < 2 || !parts[0] || !parts[1]) continue;
+      FRAGMENTS.push({ file: parts[0], nameEn: parts[1] });
     }
   })();
   function fragmentByName(name) {
@@ -513,20 +605,10 @@
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) continue;
       const parts = trimmed.split("|").map(p => p.trim().replace(/^"|"$/g, ""));
-      if (parts.length < 4 || !parts[0]) continue;
-      LOGOGRAMS.push({ file: parts[0], nameEn: parts[1], nameDe: parts[2] || parts[1], items: parts.slice(3).filter(Boolean) });
+      if (parts.length < 2 || !parts[0]) continue;
+      LOGOGRAMS.push({ file: parts[0], nameEn: parts[1], items: parts.slice(2).filter(Boolean) });
     }
   })();
-
-  const LOGOGRAM_INFO = {};
-  (typeof LOGOGRAM_INFO_LINES !== "undefined" ? LOGOGRAM_INFO_LINES : []).forEach(function(line) {
-    const p = line.split("|").map(function(s) { return s.trim(); });
-    if (p.length < 3 || !p[0]) return;
-    LOGOGRAM_INFO[p[0]] = {
-      en: p[1] ? p[1].split(";").map(function(s) { return s.trim(); }).filter(Boolean) : [],
-      de: p[2] ? p[2].split(";").map(function(s) { return s.trim(); }).filter(Boolean) : []
-    };
-  });
 
   const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
   const MQ_MOBILE = window.matchMedia("(max-width: 700px)");
@@ -537,9 +619,7 @@
   }
 
   function showLogoInfoPop(anchorEl, lg) {
-    const info = LOGOGRAM_INFO[lg.nameEn];
-    if (!info) return;
-    const srcs = LANG === "de" ? info.de : info.en;
+    const srcs = trSources(lg.nameEn);
     if (!srcs.length) return;
     const pop = document.getElementById("logoInfoPop");
     pop.innerHTML = "";
@@ -564,7 +644,7 @@
   }
 
   function attachLogoInfo(hostEl, lg) {
-    if (!LOGOGRAM_INFO[lg.nameEn]) return;
+    if (!trSources(lg.nameEn).length) return;
     const inf = document.createElement("span");
     inf.className = "logo-info";
     inf.textContent = "\u2139";
@@ -583,7 +663,7 @@
     }
   }
 
-  function logoName(l) { return LANG === "de" ? l.nameDe : l.nameEn; }
+  function logoName(l) { return trLogo(l.nameEn); }
   function logogramsFor(actionName) {
     const key = (actionName || "").trim().toLowerCase();
     if (!key) return [];
@@ -598,15 +678,15 @@
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) continue;
       const parts = trimmed.split("|").map(p => p.trim().replace(/^"|"$/g, ""));
-      if (parts.length < 3 || !parts[0]) continue;
-      DESCR[parts[0].toLowerCase()] = { descDe: parts[1] || "", descEn: parts[2] || "", classes: parts[3] || "" };
+      if (parts.length < 1 || !parts[0]) continue;
+      DESCR[parts[0].toLowerCase()] = { nameEn: parts[0], classes: parts[1] || "" };
     }
   })();
   function descriptionOf(skill) {
     if (!skill) return null;
     return DESCR[(skill.nameEn || "").toLowerCase()] || null;
   }
-  function descTextOf(d) { return LANG === "de" ? (d.descDe || "") : (d.descEn || ""); }
+  function descTextOf(d) { return d ? trSkill(d.nameEn).desc : ""; }
   function classesOf(d) {
     return (d.classes || "").split("+").map(function(s) { return s.trim(); }).filter(Boolean);
   }
@@ -628,153 +708,28 @@
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("//") || trimmed.startsWith("#")) continue;
       const parts = trimmed.split("|").map(p => p.trim().replace(/^"|"$/g, ""));
-      if (parts.length < 3 || !parts[0]) continue;
-      const file = parts[0], nameEn = parts[1], nameDe = parts[2];
-      const combos = parts.slice(3);
+      if (parts.length < 2 || !parts[0]) continue;
+      const file = parts[0], nameEn = parts[1];
+      const combos = parts.slice(2);
       if (!nameEn) continue;
       if (seen.has(nameEn)) continue;
       seen.add(nameEn);
       SKILLS.push({
-        id: nameEn, file: file, nameEn: nameEn, nameDe: nameDe || nameEn,
+        id: nameEn, file: file, nameEn: nameEn,
         combos: combos.filter(c => c && c.length > 0),
       });
     }
     for (const n of NAMES) {
-      if (!seen.has(n)) SKILLS.push({ id: n, file: n + ".png", nameEn: n, nameDe: n, combos: [] });
+      if (!seen.has(n)) SKILLS.push({ id: n, file: n + ".png", nameEn: n, combos: [] });
     }
   })();
 
-  function displayName(skill) { return LANG === "de" ? skill.nameDe : skill.nameEn; }
+  function displayName(skill) { return trName(skill.nameEn || skill.id); }
 
   const COPYRIGHT =
     "FINAL FANTASY XIV \u00a92010 - 2026 SQUARE ENIX CO., LTD. FINAL FANTASY is a registered " +
     "trademark of Square Enix Holdings Co., Ltd. All material used under license.";
 
-  const T = {
-    de: {
-      subtitle: "Alle Logos-Actions \u2013 Klick hinzufügen, per Drag & Drop gezielt platzieren",
-      panelTitle: "Logos-Actions (" + SKILLS.length + ")",
-      rows: function(r, cap) { return r + " Reihen \u00b7 " + cap + " Skills"; },
-      clear: "Leeren",
-      emptyHint: "Klicke links auf Skills oder ziehe sie hierher",
-      emptyHintM: "Tippe oben auf einen Skill, um ihn einzufügen",
-      full: "Leiste ist voll \u2013 füge mit + eine Reihe hinzu oder nimm einen Skill raus.",
-      rowFull: "Diese Reihe ist voll (max. 2 Skills).",
-      btnExpPng: "\ud83d\uddbc Als PNG speichern",
-      btnCopyPng: "\ud83d\udccb In Zwischenablage",
-      pngCopied: "PNG in der Zwischenablage \u2013 einfach einfügen!",
-      pngCopyFail: "Zwischenablage blockiert \u2013 PNG wurde stattdessen heruntergeladen.",
-      pngNoShare: "Dieser Browser unterstützt Teilen nicht \u2013 PNG wurde heruntergeladen. Für den Teilen-Button bitte Chrome nutzen.",
-      pngOk: "PNG wurde heruntergeladen.",
-      pngAskFolder: "Browser blockiert den direkten Export \u2013 bitte im Dialog den Projekt-Ordner (mit dieser Datei) auswFFhlen, dann startet der Download automatisch.",
-      pngFail: "PNG-Export leider blockiert. Erneut klicken und im Dialog den Projekt-Ordner ausw\u00e4hlen \u2013 dann klappt es.",
-      resetConfirm: "Leiste wirklich leeren?",
-      selTitle: "Ausgew\u00e4hlte Logos-Actions & Kombinationen",
-      selEmpty: "Noch keine Skills ausgew\u00e4hlt \u2013 klicke links auf Icons, um sie hier aufzulisten.",
-      lblDesc: "BESCHREIBUNG",
-      lblRole: "ROLLE / KLASSEN",
-      lblCombo: "KOMBINATIONEN / FRAGMENTE",
-      combo: function(i) { return "Kombi " + i + ":"; },
-      noData: "Für diesen Skill sind noch keine Kombinationen hinterlegt.",
-      hintRemove: "Klick zum Entfernen",
-      noDesc: "(noch keine Beschreibung hinterlegt)",
-      noRole: "Ohne Rolle",
-      footer: COPYRIGHT,
-      langBtn: "\ud83c\udf10 DE",
-      times: function(n) { return n + "\u00d7"; },
-      src: "Quelle:",
-      splTitle: "Logos-Splitter",
-      alreadyList: "Steht bereits in der Liste.",
-      addBar: "In die Leiste",
-      rmList: "Aus der Liste entfernen",
-      barHead1: "Start BA",
-      barHead2: "Nach Nutzung",
-      pickTitle: "Kombi w\u00e4hlen",
-      splEmpty: "Noch nichts \u2013 Skills mit Kombis in die Leiste ziehen.",
-      takeTip: "\u00dcbernommen aus Leiste 1 \u2013 keine erneuten Mnemen n\u00f6tig.",
-      expTitle: "Export wählen",
-      expView: "Logosbild",
-      expViewSub: "Leiste(n) + Logo-Splitter-Liste, wie sichtbar",
-      expPlan: "BA-Bauplan",
-      expPlanSub: "Mit \u201eDanach einbauen\u201c-Pfeilen (nur BA-Modus)",
-      expPlanOff: "\u2013 nur mit aktiver Leiste 2 \u2013",
-      expList: "Logo-Splitter-Liste",
-      expListSub: "Nur die Logos-Splitter-Liste als eigenes Bild",
-      expClip: "In Zwischenablage (statt Download)",
-      expCombo: "Logos-Kombiliste",
-      expComboSub: "Pro Skill: welche Kombis und wie oft",
-      expCmd: "Kommandos & Kombis",
-      expCmdSub: "Leiste(n) slotweise mit gewählten Kombis",
-      cmdTitle: "KOMMANDOS & KOMBIS",
-      bar1Head: "LEISTE 1 – START BA",
-      bar2Head: "LEISTE 2 – NACH BENUTZUNG",
-      rowLbl: function(i) { return "Reihe " + i + ":"; },
-      comboQ: "Kombi: ?",
-      comboWord: "Kombi"
-    },
-    en: {
-      subtitle: "All logos actions \u2013 click to add, drag & drop to place precisely",
-      panelTitle: "Logos Actions (" + SKILLS.length + ")",
-      rows: function(r, cap) { return r + " rows \u00b7 " + cap + " skills"; },
-      clear: "Clear",
-      emptyHint: "Click skills on the left or drag them here",
-      emptyHintM: "Tap a skill above to add it",
-      full: "Bar is full \u2013 add a row with + or remove a skill.",
-      rowFull: "This row is full (max. 2 skills).",
-      btnExpPng: "\ud83d\uddbc Save as PNG",
-      btnCopyPng: "\ud83d\udccb Copy to clipboard",
-      pngCopied: "PNG copied to clipboard \u2013 just paste it!",
-      pngCopyFail: "Clipboard blocked \u2013 PNG was downloaded instead.",
-      pngNoShare: "This browser can't share \u2013 PNG was downloaded. Please use Chrome for the share button.",
-      pngOk: "PNG downloaded.",
-      pngAskFolder: "Browser blocks direct export \u2013 please pick the project folder (containing this file) in the dialog, the download will then start automatically.",
-      pngFail: "PNG export blocked. Click again and pick the project folder in the dialog \u2013 then it works.",
-      resetConfirm: "Really clear the bar?",
-      selTitle: "Selected logos actions & combinations",
-      selEmpty: "No skills selected yet \u2013 click icons on the left to list them.",
-      lblDesc: "DESCRIPTION",
-      lblRole: "ROLE / CLASSES",
-      lblCombo: "COMBINATIONS / FRAGMENTS",
-      combo: function(i) { return "Combo " + i + ":"; },
-      noData: "No combinations stored for this skill yet.",
-      hintRemove: "Click to remove",
-      noDesc: "(no description yet)",
-      noRole: "No role",
-      footer: COPYRIGHT,
-      langBtn: "\ud83c\udf10 EN",
-      times: function(n) { return n + "x"; },
-      src: "Source:",
-      splTitle: "Logos Splitters",
-      alreadyList: "Already in the list.",
-      addBar: "Add to bar",
-      rmList: "Remove from list",
-      barHead1: "Start BA",
-      barHead2: "After Use",
-      pickTitle: "Choose combo",
-      splEmpty: "Nothing yet \u2013 drag skills with combos into the bar.",
-      takeTip: "Carried over from Bar 1 \u2013 no extra mnemes needed.",
-      expTitle: "Choose export",
-      expView: "Logos image",
-      expViewSub: "Bar(s) + logos splitter list, as visible",
-      expPlan: "BA blueprint",
-      expPlanSub: "With \u201cafter use\u201d arrows (BA mode only)",
-      expPlanOff: "\u2013 requires Bar 2 active \u2013",
-      expList: "logos splitter list",
-      expListSub: "Only the logos splitter list as its own image",
-      expClip: "To clipboard (instead of download)",
-      expCombo: "Logos combo list",
-      expComboSub: "Per skill: which combos and how often",
-      expCmd: "Commands & Combos",
-      expCmdSub: "Bars slot by slot, with chosen combos",
-      cmdTitle: "COMMANDS & COMBOS",
-      bar1Head: "BAR 1 – START BA",
-      bar2Head: "BAR 2 – AFTER USE",
-      rowLbl: function(i) { return "Row " + i + ":"; },
-      comboQ: "Combo: ?",
-      comboWord: "combo"
-    }
-  };
-  function t(key) { return T[LANG][key]; }
 
   const PER_ROW = 2, MIN_ROWS = 3, MAX_ROWS = 6, GRID_COLS = 10, GRID_ROWS = 6;
   const BAR_V_PAD = 2 * 3, BAR_BORDER = 2 * 5, DIV_H = 3, BAR_GAP = 4;
@@ -784,7 +739,8 @@
   let rowCount = 3;
   let rows = [[], [], []];
   let pickedCombos = {};
-  let splitterPanelVisible = true;
+  let splitterPanelVisible = false;
+  let replacedSameRows = {};
   let selected = [];
   let rows2 = null;
   let uidSeq = 0;
@@ -958,7 +914,9 @@
   function updateTileMarkers() {
     const counts = {};
     for (const r of rows) for (const en of r) counts[en.id] = (counts[en.id] || 0) + 1;
+    const mob = isMobileLayout();
     grid.querySelectorAll(".skill").forEach(function(tile) {
+      tile.draggable = !mob;
       const n = counts[tile.dataset.id] || 0;
       if (n > 0) { tile.classList.add("used"); tile.dataset.count = n; }
       else { tile.classList.remove("used"); delete tile.dataset.count; }
@@ -969,6 +927,7 @@
 
   function clearDropHighlights() {
     bar.querySelectorAll(".bar-row").forEach(function(r) { r.classList.remove("drop-hover"); });
+    bar2.querySelectorAll(".bar-row").forEach(function(r) { r.classList.remove("drop-hover"); });
   }
 
   function insertionIndex(rowEl, x) {
@@ -981,6 +940,7 @@
   }
 
   function handleDropOnRow(r, e, rowEl, dataArr) {
+    if (isMobileLayout()) { dragPayload = null; return; }
     if (!dragPayload) return;
     let idx = Math.min(insertionIndex(rowEl, e.clientX), PER_ROW);
     if (dragPayload.kind === "new") {
@@ -1038,8 +998,9 @@
       selected.push(skill.id);
       refreshAll();
     });
-    tile.draggable = true;
+    tile.draggable = !isMobileLayout();
     tile.addEventListener("dragstart", function(e) {
+      if (isMobileLayout()) { e.preventDefault(); return; }
       dragPayload = { kind: "new", id: skill.id };
       e.dataTransfer.effectAllowed = "copyMove";
       e.dataTransfer.setData("text/plain", skill.id);
@@ -1063,10 +1024,12 @@
   fillGridPlaceholders();
 
   grid.addEventListener("dragover", function(e) {
+    if (isMobileLayout()) return;
     if (dragPayload && dragPayload.kind === "move") e.preventDefault();
   });
 
   grid.addEventListener("drop", function(e) {
+    if (isMobileLayout()) { dragPayload = null; return; }
     e.preventDefault();
     if (dragPayload && dragPayload.kind === "move") {
       dragPayload.arr.splice(dragPayload.i, 1);
@@ -1100,12 +1063,17 @@
         hint.className = "remove-hint";
         hint.textContent = "\u2715";
         el.appendChild(hint);
-        el.appendChild(makeFallback(skill.id));
+        const fb = makeFallback(skill.id);
+        el.appendChild(fb);
         const img = makeImg(skill);
-        img.onload = function() { el.innerHTML = ""; el.appendChild(hint); el.appendChild(img); };
+        img.onload = function() {
+          if (fb.parentNode) fb.remove();
+          if (!img.parentNode) el.insertBefore(img, el.firstChild ? el.firstChild.nextSibling : null);
+        };
         el.addEventListener("click", function() { dataRows[r].splice(i, 1); refreshAll(); });
-        el.draggable = true;
+        el.draggable = !isMobileLayout();
         el.addEventListener("dragstart", function(e) {
+          if (isMobileLayout()) { e.preventDefault(); e.stopPropagation(); return; }
           e.stopPropagation();
           dragPayload = { kind: "move", r: r, i: i, arr: dataRows };
           e.dataTransfer.effectAllowed = "move";
@@ -1113,21 +1081,6 @@
           tipEl.classList.remove("show");
         });
         bindTooltip(el, function() { return skill; });
-        if (skill.combos.length > 0) {
-          const ci = effectiveCombo(en, skill);
-          const bd = document.createElement("span");
-          if (ci === null) { bd.className = "pct-badge pct-q"; bd.textContent = "?%"; }
-          else {
-            const info = pctInfo(mnemeTotal(skill.combos[ci]));
-            bd.className = "pct-badge " + info.cls;
-            bd.textContent = info.pct + "%";
-          }
-          el.appendChild(bd);
-          bd.addEventListener("click", function(ev) {
-            ev.stopPropagation();
-            openComboPop(ev, en, skill);
-          });
-        }
         rowEl.appendChild(el);
       });
       if (rowEl.children.length === 0 && dataRows === rows && usedCount() === 0 && r === 0) {
@@ -1136,7 +1089,39 @@
         hint.textContent = isMobileLayout() ? t("emptyHintM") : t("emptyHint");
         rowEl.appendChild(hint);
       }
+      if (dataRows === rows && rows2) {
+        const rc = document.createElement("button");
+        rc.type = "button";
+        rc.className = "row-copy";
+        rc.textContent = "\u2192";
+        rc.title = t("barRowCopy");
+        rc.setAttribute("aria-label", rc.title);
+        rc.disabled = dataRows[r].length === 0;
+        rc.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          copyPlannerRow(r);
+        });
+        rowEl.appendChild(rc);
+        rowEl.classList.add("has-row-copy");
+      }
+      if (dataRows === rows2 && isSameAsBar1(r)) {
+        const rb = document.createElement("button");
+        rb.type = "button";
+        const isRebuilt = !!replacedSameRows[r];
+        rb.className = "rebuild-btn" + (isRebuilt ? " active" : "");
+        rb.textContent = "\u21bb";
+        rb.title = isRebuilt ? rebuildTipText("rebuildSameOn") : rebuildTipText("rebuildSameOff");
+        rb.setAttribute("aria-label", rb.title);
+        rb.setAttribute("aria-pressed", isRebuilt ? "true" : "false");
+        rb.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          toggleRebuiltRow(r);
+        });
+        rowEl.appendChild(rb);
+        rowEl.classList.add("has-rebuild-btn");
+      }
       rowEl.addEventListener("dragover", function(e) {
+        if (isMobileLayout()) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = (dragPayload && dragPayload.kind === "move") ? "move" : "copy";
         rowEl.classList.add("drop-hover");
@@ -1145,6 +1130,7 @@
         if (!rowEl.contains(e.relatedTarget)) rowEl.classList.remove("drop-hover");
       });
       rowEl.addEventListener("drop", function(e) {
+        if (isMobileLayout()) return;
         e.preventDefault();
         rowEl.classList.remove("drop-hover");
         handleDropOnRow(r, e, rowEl, dataRows);
@@ -1181,10 +1167,14 @@
       const cell = document.createElement("div");
       cell.className = "pct-cell";
       cell.style.height = ROW_H + "px";
-      if (isBar2 && rows2 && rows2[r] && rows2[r].length > 0 && rowEquals(rows[r], rows2[r])) {
+      if (isBar2 && isRowTakenOver(r)) {
         cell.classList.add("pct-take");
         cell.textContent = "\u2713";
-        cell.title = t("takeTip");
+        cell.title = rebuildTipText("rebuildSameOff");
+        cell.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          toggleRebuiltRow(r);
+        });
       } else {
         const info = rowPctInfo(dataRows, r);
         if (info) {
@@ -1242,7 +1232,7 @@
           fi.alt = frag.nameEn;
           line.appendChild(fi);
           const nm = document.createElement("span");
-          nm.textContent = LANG === "de" ? frag.nameDe : frag.nameEn;
+          nm.textContent = trFragment(frag.nameEn);
           line.appendChild(nm);
         } else {
           line.appendChild(document.createTextNode(piece.name));
@@ -1321,7 +1311,7 @@
             fi.alt = frag.nameEn;
             line.appendChild(fi);
             const nmf = document.createElement("span");
-            nmf.textContent = LANG === "de" ? frag.nameDe : frag.nameEn;
+            nmf.textContent = trFragment(frag.nameEn);
             line.appendChild(nmf);
           } else {
             line.appendChild(document.createTextNode(piece.name));
@@ -1362,6 +1352,22 @@
   function closeComboPop() {
     comboPopPos = null;
     document.getElementById("comboPop").classList.remove("show");
+  }
+
+  function copyPlannerRow(r) {
+    if (!rows2) return;
+    const src = rows[r] || [];
+    if (src.length === 0) return;
+    const dst = rows2[r] || [];
+    const same = src.length === dst.length && src.every(function(entry, i) {
+      return entry.id === dst[i].id && entry.combo === dst[i].combo;
+    });
+    if (same) return;
+    rows2[r] = src.map(function(entry) {
+      return { uid: ++uidSeq, id: entry.id, combo: entry.combo };
+    });
+    refreshAll();
+    warn.textContent = "";
   }
 
   function updateBaMode() {
@@ -1456,9 +1462,9 @@
   }
 
   const DESC_HIGHLIGHT_RULES = [
-    { cls: "hl-g", words: ["Duration", "Dauer", "Cure Potency", "Heilpotenzial"] },
-    { cls: "hl-r", words: ["Generates", "Feindseligkeit", "Enmity"] },
-    { cls: "hl-y", words: ["Additional Effect", "Zusatzeffekt", "Vermächtnis", "Wisdom", "Vermächtnisfähigkeiten", "replacement"] }
+    { cls: "hl-g", words: ["Duration", "Dauer", "Durée", "効果時間", "Cure Potency", "Heilpotenzial", "Puissance", "回復力"] },
+    { cls: "hl-r", words: ["Generates", "Feindseligkeit", "Enmity", "Génère", "inimitié", "inimitiés", "敵視"] },
+    { cls: "hl-y", words: ["Additional Effect", "Zusatzeffekt", "Effet additionnel", "Effet supplémentaire", "追加効果", "Vermächtnis", "Wisdom", "Vermächtnisfähigkeiten", "Mémoire", "記憶", "切り替え", "replacement"] }
   ];
 
   function highlightDescKeywords(rootEl) {
@@ -1471,7 +1477,7 @@
         classOf[w.toLowerCase()] = rule.cls;
       }
     }
-    const re = new RegExp("(^|[^\\p{L}\\p{N}_])((" + parts.join("|") + "))(?![\\p{L}\\p{N}_])",
+    const re = new RegExp("(^|[^\\p{Script=Latin}\\p{M}\\p{N}_])((" + parts.join("|") + "))(?![\\p{Script=Latin}\\p{M}\\p{N}_])",
       "giu");
     const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -1692,7 +1698,7 @@
               fi.style.cssText = "width:18px;height:18px;vertical-align:-3px;margin-right:3px;object-fit:contain;";
               li.appendChild(fi);
               const nm = document.createElement("span");
-              nm.textContent = LANG === "de" ? frag.nameDe : frag.nameEn;
+              nm.textContent = trFragment(frag.nameEn);
               li.appendChild(nm);
             } else {
               const nm = document.createElement("span");
@@ -1752,7 +1758,7 @@
       chip.appendChild(im);
     }
     const nm = document.createElement("span");
-    nm.textContent = frag ? (LANG === "de" ? frag.nameDe : frag.nameEn) : name;
+    nm.textContent = trFragment(frag ? frag.nameEn : name);
     chip.appendChild(nm);
     chip.addEventListener("click", function() {
       const key = name.trim().toLowerCase();
@@ -1801,6 +1807,28 @@
     return true;
   }
 
+  function isSameAsBar1(r) {
+    return !!(rows2 && rows2[r] && rows2[r].length > 0 && rows[r] && rowEquals(rows[r], rows2[r]));
+  }
+
+  function isRowTakenOver(r) {
+    return isSameAsBar1(r) && !replacedSameRows[r];
+  }
+
+  function toggleRebuiltRow(r) {
+    if (replacedSameRows[r]) delete replacedSameRows[r];
+    else replacedSameRows[r] = true;
+    refreshAll();
+  }
+
+  function rebuildTipText(key) {
+    const v = t(key);
+    if (v && v !== key) return v;
+    return key === "rebuildSameOn"
+      ? "Ersetzt & gleich neu gebaut – Mnemen werden gezählt. Klicken für Übernommen"
+      : "Übernommen aus Start BA – keine neuen Mnemen nötig. Klicken für Ersetzt & gleich neu gebaut";
+  }
+
   function aggregateSplitters() {
     const totals = {};
     function addRow(list) {
@@ -1819,7 +1847,7 @@
     for (let r = 0; r < rows.length; r++) addRow(rows[r]);
     if (rows2) {
       for (let r = 0; r < rows2.length; r++) {
-        if (rows[r] && rows2[r] && rows2[r].length > 0 && rowEquals(rows[r], rows2[r])) continue;
+        if (isRowTakenOver(r)) continue;
         addRow(rows2[r]);
       }
     }
@@ -1839,7 +1867,7 @@
       h.textContent = t("splTitle");
       const x = document.createElement("button");
       x.textContent = "\u2715";
-      x.title = "Ausblenden";
+      x.title = t("hide");
       x.addEventListener("click", function() { splitterPanelVisible = false; renderSplitterPanel(); });
       h.appendChild(x);
       panel.appendChild(h);
@@ -1853,7 +1881,7 @@
     h.textContent = t("splTitle");
     const x = document.createElement("button");
     x.textContent = "\u2715";
-    x.title = "Ausblenden";
+    x.title = t("hide");
     x.addEventListener("click", function() { splitterPanelVisible = false; renderSplitterPanel(); });
     h.appendChild(x);
     panel.appendChild(h);
@@ -1867,10 +1895,10 @@
         im.onerror = function() { im.remove(); };
         row.appendChild(im);
         const nm = document.createElement("span");
-        nm.textContent = LANG === "de" ? it.frag.nameDe : it.frag.nameEn;
+        nm.textContent = trFragment(it.frag.nameEn);
         row.appendChild(nm);
       } else {
-        row.textContent = it.name;
+        row.textContent = trFragment(it.name);
       }
       const n = document.createElement("span");
       n.className = "n";
@@ -1927,7 +1955,7 @@
           li.appendChild(fi);
         }
         const pn = document.createElement("span");
-        pn.textContent = " " + (frag ? (LANG === "de" ? frag.nameDe : frag.nameEn) : piece.name);
+        pn.textContent = " " + trFragment(frag ? frag.nameEn : piece.name);
         if (piece.count > 1) pn.textContent += " " + t("times")(piece.count);
         li.appendChild(pn);
         const lgSrcs = logogramsContaining(piece.name);
@@ -2010,7 +2038,8 @@
   }
 
   function stateObj() {
-    return { app: "eureka-logos-planner", rows: rows, rows2: rows2, selected: selected.slice(), combos: pickedCombos };
+    const rb = Object.keys(replacedSameRows).map(Number).filter(function(k) { return replacedSameRows[k] && k < rowCount; });
+    return { app: "eureka-logos-planner", rows: rows, rows2: rows2, selected: selected.slice(), combos: pickedCombos, rebuiltRows: rb };
   }
 
   function saveState() {
@@ -2030,6 +2059,13 @@
     else if (st && Array.isArray(st.skills)) newRows = chunkPairs(st.skills, st.rows || 3);
     if (!newRows) return false;
     rowCount = Math.max(MIN_ROWS, Math.min(MAX_ROWS, newRows.length || MIN_ROWS));
+    replacedSameRows = {};
+    if (st && Array.isArray(st.rebuiltRows)) {
+      for (const rr of st.rebuiltRows) {
+        const n = Number(rr);
+        if (isFinite(n) && n >= 0 && n < rowCount) replacedSameRows[n] = true;
+      }
+    }
     pickedCombos = (st && st.combos && typeof st.combos === "object") ? st.combos : {};
     if (st && Array.isArray(st.selected)) {
       selected = st.selected.filter(function(id) { return !!skillById(id); });
@@ -2050,7 +2086,67 @@
     return true;
   }
 
+  function encodeShareState(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeShareState(str) {
+    let b64 = String(str).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function shareUrl() {
+    return location.href.split("#")[0] + "#set=" + encodeShareState(stateObj());
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function() { return true; }, function() { return false; });
+    }
+    return Promise.resolve(false);
+  }
+
+  function copyShareLink() {
+    const url = shareUrl();
+    const okMsg = t("linkCopied");
+    const msg = (okMsg && okMsg !== "linkCopied") ? okMsg : "Link kopiert";
+    copyText(url).then(function(ok) {
+      if (!ok) {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      try { history.replaceState(null, "", url); } catch (e) {}
+      showToast(msg);
+    });
+  }
+
+  function loadFromLink() {
+    const h = location.hash || "";
+    if (h.indexOf("#set=") !== 0) return false;
+    try {
+      const st = decodeShareState(h.slice(5));
+      return applyState(st);
+    } catch (e) {
+      return false;
+    }
+  }
+
   function loadState() {
+    if (loadFromLink()) return;
     try {
       let raw = localStorage.getItem(STORE_KEY);
       if (!raw) raw = localStorage.getItem(OLD_STORE_KEY);
@@ -2155,13 +2251,13 @@
       ctx.font = "700 10px 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#c9a55f";
       ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(LANG === "de" ? "NACH BENUTZUNG" : "AFTER USE",
+      ctx.fillText(t("afterUse"),
         (ax1 + ax2) / 2, PAD + 4, ARROW_W);
       ctx.textAlign = "left";
       const rowEls = bar2.querySelectorAll(".bar-row");
       for (let r = 0; r < rowCount && r < rowEls.length; r++) {
         if (!rows2[r]) continue;
-        const same = rowEquals(rows[r], rows2[r]);
+        const same = isRowTakenOver(r);
         if (same) continue;
         const rr = rowEls[r].getBoundingClientRect();
         drawArrowToCanvas(ctx, ax1, ax2, rr.top - oy + rr.height / 2);
@@ -2306,7 +2402,7 @@
       for (let r = 0; r < rowCount; r++) {
         const ens = src[r] || [];
         if (ens.length === 0) continue;
-        if (skipIdentical && rowEquals(rows[r], src[r])) continue;
+        if (skipIdentical && isRowTakenOver(r)) continue;
         const entries = [], idx = new Map();
         for (const en of ens) {
           const sk = skillById(en.id);
@@ -2364,7 +2460,7 @@
           maxW = Math.max(maxW, CARD_X + ICO_S + 6 + W(F_SKILL, nameTxt));
           let x = COMBO_X + W(F_LABEL, e.label) + 8;
           for (const p of e.pieces) {
-            let pieceTxt = (p.frag ? (LANG === "de" ? p.frag.nameDe : p.frag.nameEn) : p.name);
+            let pieceTxt = trFragment(p.frag ? p.frag.nameEn : p.name);
             if (p.count > 1) pieceTxt += " " + t("times")(p.count);
             x += (p.img ? ICO_F + 3 : 0) + W(F_FRAG, pieceTxt) + 6;
           }
@@ -2392,7 +2488,7 @@
     roundRect(ctx, PAD + 1, PAD + 1, cw - PAD * 2 - 2, ch - PAD * 2 - 2, 10); ctx.stroke();
     ctx.fillStyle = "#7fd4d4"; ctx.font = F_TITLE; ctx.textBaseline = "top";
     ctx.textAlign = "center";
-    ctx.fillText(LANG === "de" ? "LOGOS-KOMBILISTE" : "LOGOS COMBO LIST", cw / 2, PAD + 10);
+    ctx.fillText(t("comboListTitle"), cw / 2, PAD + 10);
     ctx.textAlign = "left";
 
     let y = PAD + TITLE_H;
@@ -2420,7 +2516,7 @@
           let x = COMBO_X + lw + 8;
           for (const p of e.pieces) {
             if (p.img) { try { ctx.drawImage(p.img, x, y + (LINE_H - ICO_F) / 2, ICO_F, ICO_F); } catch (err) {} x += ICO_F + 3; }
-            let pieceTxt = (p.frag ? (LANG === "de" ? p.frag.nameDe : p.frag.nameEn) : p.name);
+            let pieceTxt = trFragment(p.frag ? p.frag.nameEn : p.name);
             if (p.count > 1) pieceTxt += " " + t("times")(p.count);
             ctx.font = F_FRAG; ctx.fillStyle = "#cccccc";
             ctx.fillText(pieceTxt, x, y + LINE_H / 2);
@@ -2476,7 +2572,7 @@
       for (let r = 0; r < rowCount; r++) {
         const ens = b.rows[r] || [];
         if (ens.length === 0) continue;
-        if (bi > 0 && rowEquals(rows[r], b.rows[r])) continue;  // Reihe 1:1 uebernommen -> weg
+        if (bi > 0 && isRowTakenOver(r)) continue;  // Reihe 1:1 uebernommen -> weg
         barLines.push({ type: "row", text: t("rowLbl")(r + 1) });
         ens.forEach(function(en) {
           const sk = skillById(en.id);
@@ -2523,7 +2619,7 @@
         if (it.label) {
           let x = COMBO_X + W(F_LABEL, it.label) + 8;
           for (const p of it.pieces) {
-            let pieceTxt = (p.frag ? (LANG === "de" ? p.frag.nameDe : p.frag.nameEn) : p.name);
+            let pieceTxt = trFragment(p.frag ? p.frag.nameEn : p.name);
             if (p.count > 1) pieceTxt += " " + t("times")(p.count);
             x += (p.img ? ICO_F + 3 : 0) + W(F_FRAG, pieceTxt) + 6;
           }
@@ -2556,7 +2652,7 @@
     roundRect(ctx, PAD + 1, PAD + 1, cw - PAD * 2 - 2, ch - PAD * 2 - 2, 10); ctx.stroke();
     ctx.fillStyle = "#7fd4d4"; ctx.font = F_TITLE; ctx.textBaseline = "top";
     ctx.textAlign = "center";
-    ctx.fillText(LANG === "de" ? "LOGOS-KOMBILISTE" : "LOGOS COMBO LIST", cw / 2, PAD + 10);
+    ctx.fillText(t("comboListTitle"), cw / 2, PAD + 10);
     ctx.textAlign = "left";
 
     for (let i = 0; i < barInfos.length; i++) {
@@ -2569,12 +2665,12 @@
       const ax2 = barPosX[1] - 10;
       ctx.font = F_ARROW; ctx.fillStyle = "#c9a55f";
       ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(LANG === "de" ? "NACH BENUTZUNG" : "AFTER USE", (ax1 + ax2) / 2, barsTop + 2, ARROW_W);
+      ctx.fillText(t("afterUse"), (ax1 + ax2) / 2, barsTop + 2, ARROW_W);
       ctx.textAlign = "left";
       const rowEls = bar2.querySelectorAll(".bar-row");
       for (let r = 0; r < rowCount && r < rowEls.length; r++) {
         if (!rows2[r]) continue;
-        if (rowEquals(rows[r], rows2[r])) continue;
+        if (isRowTakenOver(r)) continue;
         const rr = rowEls[r].getBoundingClientRect();
         const yc = barsY + (rr.top - barInfos[1].r.top) + rr.height / 2;
         drawArrowToCanvas(ctx, ax1, ax2, yc);
@@ -2609,7 +2705,7 @@
           let x = COMBO_X + lw + 8;
           for (const p of it.pieces) {
             if (p.img) { try { ctx.drawImage(p.img, x, y + (LINE_H - ICO_F) / 2, ICO_F, ICO_F); } catch (e) {} x += ICO_F + 3; }
-            let pieceTxt = (p.frag ? (LANG === "de" ? p.frag.nameDe : p.frag.nameEn) : p.name);
+            let pieceTxt = trFragment(p.frag ? p.frag.nameEn : p.name);
             if (p.count > 1) pieceTxt += " " + t("times")(p.count);
             ctx.font = F_FRAG; ctx.fillStyle = "#cccccc";
             ctx.fillText(pieceTxt, x, y + LINE_H / 2);
@@ -2722,22 +2818,53 @@
   }
 
   function applyLanguage() {
+    document.documentElement.lang = LANG;
     document.getElementById("subtitle").textContent = t("subtitle");
-    document.getElementById("panelTitle").textContent = t("panelTitle");
+    document.getElementById("panelTitle").textContent = t("panelTitle")(SKILLS.length);
     document.getElementById("selTitle").textContent = t("selTitle");
-    document.getElementById("footerNote").textContent = t("footer");
+    document.getElementById("footerNote").textContent = COPYRIGHT;
     document.getElementById("btnExportPng").textContent = t("btnExpPng");
     document.getElementById("btnCopyPng").textContent = t("btnCopyPng");
-    document.getElementById("btnLang").textContent = t("langBtn");
-    btnReset.title = t("clear");
+    const shareBtn = document.getElementById("btnShareLink");
+    if (shareBtn) {
+      const sv = t("shareLink");
+      shareBtn.textContent = sv === "shareLink" ? "\ud83d\udd17 Als Link speichern" : sv;
+      shareBtn.title = shareBtn.textContent;
+    }
+    const langBtn = document.getElementById("btnLang");
+    langBtn.textContent = "\ud83c\udf10 " + (curPack().label || LANG.toUpperCase());
+    langBtn.title = t("langLabel");
+    btnReset.title = t("clearBar") || t("clear");
+    btnPlus.title = t("moreRows");
+    btnMinus.title = t("fewerRows");
+    document.getElementById("btnSplitters").title = t("splToggle");
+    const splLbl = document.querySelector("#btnSplitters span");
+    if (splLbl) {
+      const v = t("splLabel");
+      splLbl.textContent = v === "splLabel" ? "Splitter-Liste" : v;
+    }
+    const manipBtn = document.getElementById("btnManipulator");
+    if (manipBtn) {
+      manipBtn.title = t("manipOpen");
+      const manipLbl = manipBtn.querySelector("span");
+      if (manipLbl) manipLbl.textContent = t("manipTitle");
+    }
+    document.getElementById("btnBar2").title = t("bar2Title");
+    const baLbl = document.querySelector("#btnBar2 span");
+    if (baLbl) {
+      const v = t("baLabel");
+      baLbl.textContent = v === "baLabel" ? "BA-Vorbereitung" : v;
+    }
     const lt = document.getElementById("logoTitle");
-    if (lt) lt.textContent = LANG === "de" ? "LOGOGRAMME" : "LOGOGRAMS";
+    if (lt) lt.textContent = t("logoTitle");
+    if (typeof updateBaMode === "function") updateBaMode();
     renderLogoList();
     refreshAll();
   }
 
   document.getElementById("btnLang").addEventListener("click", function() {
-    LANG = LANG === "de" ? "en" : "de";
+    const idx = LANG_CODES.indexOf(LANG);
+    LANG = LANG_CODES[(idx + 1) % LANG_CODES.length];
     try { localStorage.setItem(STORE_KEY + ".lang", LANG); } catch (e) {}
     applyLanguage();
   });
@@ -2749,6 +2876,7 @@
   });
   btnReset.addEventListener("click", function() {
     if (!confirm(t("resetConfirm"))) return;
+    replacedSameRows = {};
     rows = rows.map(function() { return []; });
     if (rows2) rows2 = rows2.map(function() { return []; });
     refreshAll();
@@ -2816,7 +2944,7 @@
 
   document.addEventListener("click", function(e) {
     const pop = document.getElementById("comboPop");
-    if (pop.classList.contains("show") && !pop.contains(e.target) && !e.target.closest(".pct-badge, .pct-cell")) closeComboPop();
+    if (pop.classList.contains("show") && !pop.contains(e.target) && !e.target.closest(".pct-cell")) closeComboPop();
     const ep = document.getElementById("exportPop");
     if (ep.classList.contains("show") && !ep.contains(e.target)
         && !e.target.closest("#btnExportPng") && !e.target.closest("#btnCopyPng")) closeExportPop();
@@ -2830,14 +2958,24 @@
     renderSplitterPanel();
   });
 
+  document.getElementById("btnManipulator").addEventListener("click", function() {
+    const win = window.open("logos-manipulator.html", "logosManipulator");
+    if (!win) location.href = "logos-manipulator.html";
+  });
+
+  document.getElementById("btnShareLink").addEventListener("click", function() {
+    copyShareLink();
+  });
+  window.addEventListener("hashchange", function() { loadFromLink(); });
+
   try {
     const savedLang = localStorage.getItem(STORE_KEY + ".lang");
-    if (savedLang === "de" || savedLang === "en") LANG = savedLang;
+    if (savedLang && LANG_REGISTRY[savedLang]) LANG = savedLang;
   } catch (e) {}
 
   computeRowHeight();
-  applyLanguage();
   loadState();
+  applyLanguage();
   window.addEventListener("load", function() { computeRowHeight(); refreshAll(); syncPanels(); fitScale(); });
   window.addEventListener("resize", function() { syncPanels(); fitScale(); });
 
@@ -2848,19 +2986,27 @@
     const btnExp = document.getElementById("btnExportPng");
     const btnCopy = document.getElementById("btnCopyPng");
     const btnSpl = document.getElementById("btnSplitters");
+    const btnManip = document.getElementById("btnManipulator");
     const btnBA = document.getElementById("btnBar2");
+    const btnShare = document.getElementById("btnShareLink");
     function applyMobileDom() {
       if (MQ_MOBILE.matches) {
         actRow.appendChild(btnBA);
         actRow.appendChild(btnSpl);
+        actRow.appendChild(btnManip);
         expRow.appendChild(btnExp);
         expRow.appendChild(btnCopy);
+        expRow.appendChild(btnShare);
       } else {
+        toolbar.appendChild(btnBA);
+        toolbar.appendChild(btnSpl);
+        toolbar.appendChild(btnManip);
         toolbar.appendChild(btnExp);
         toolbar.appendChild(btnCopy);
-        toolbar.appendChild(btnSpl);
-        toolbar.appendChild(btnBA);
+        toolbar.appendChild(btnShare);
       }
+      dragPayload = null;
+      clearDropHighlights();
       fillGridPlaceholders();
       computeRowHeight();
       refreshAll();
