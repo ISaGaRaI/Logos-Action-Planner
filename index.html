@@ -101,6 +101,7 @@
   }
   .bar-row { display: flex; flex-direction: row; justify-content: center; gap: 12px; align-items: center; border-radius: 6px; }
   .bar-row.drop-hover { outline: 1px dashed #b8e4e4; outline-offset: -2px; background: rgba(255,255,255,.05); }
+  .bar-skill.drop-replace { outline: 2px solid #7fd4d4; outline-offset: 2px; box-shadow: 0 0 0 3px rgba(127,212,212,.22), 0 0 14px rgba(127,212,212,.35); }
   .bar-divider {
     height: 3px; border-radius: 2px; flex-shrink: 0;
     background: linear-gradient(90deg, rgba(110,82,51,0) 0%, #6e5233 12%, #8a6a3f 50%, #6e5233 88%, rgba(110,82,51,0) 100%);
@@ -934,6 +935,7 @@
   function clearDropHighlights() {
     bar.querySelectorAll(".bar-row").forEach(function(r) { r.classList.remove("drop-hover"); });
     bar2.querySelectorAll(".bar-row").forEach(function(r) { r.classList.remove("drop-hover"); });
+    document.querySelectorAll(".bar-skill.drop-replace").forEach(function(s) { s.classList.remove("drop-replace"); });
   }
 
   function insertionIndex(rowEl, x) {
@@ -948,6 +950,41 @@
   function handleDropOnRow(r, e, rowEl, dataArr) {
     if (isMobileLayout()) { dragPayload = null; return; }
     if (!dragPayload) return;
+    const replaceEl = e.target && e.target.closest ? e.target.closest(".bar-skill[data-idx]") : null;
+    if (replaceEl && rowEl.contains(replaceEl)) {
+      const ti = parseInt(replaceEl.dataset.idx, 10);
+      if (isFinite(ti) && dataArr[r][ti]) {
+        if (dragPayload.kind === "new") {
+          let combo = null;
+          if (typeof pickedCombos[dragPayload.id] === "number") combo = pickedCombos[dragPayload.id];
+          const sk = skillById(dragPayload.id);
+          if (combo === null && sk && sk.combos.length === 1) combo = 0;
+          dataArr[r][ti] = { uid: ++uidSeq, id: dragPayload.id, combo: combo };
+        } else {
+          const fr = dragPayload.r, fi = dragPayload.i, srcArr = dragPayload.arr || rows;
+          const entry = srcArr[fr][fi];
+          if (!entry) { dragPayload = null; return; }
+          // Drop eines Skills auf sich selbst: nichts tun.
+          if (srcArr === dataArr && fr === r && fi === ti) { dragPayload = null; clearDropHighlights(); return; }
+          const targetEntry = dataArr[r][ti];
+          srcArr[fr].splice(fi, 1);
+          if (srcArr === dataArr && fr === r) {
+            // Gleiche Reihe: Zielindex nach Entfernen anpassen, dann sauber tauschen.
+            const tAdj = (fi < ti) ? ti - 1 : ti;
+            dataArr[r][tAdj] = entry;
+            srcArr[fr].splice(fi, 0, targetEntry);
+          } else {
+            // Andere Reihe/Leiste: ersetzen und verdrängten Skill an die alte Position legen (Swap).
+            dataArr[r][ti] = entry;
+            srcArr[fr].splice(fi, 0, targetEntry);
+          }
+        }
+        dragPayload = null;
+        refreshAll();
+        return;
+      }
+    }
+
     let idx = Math.min(insertionIndex(rowEl, e.clientX), PER_ROW);
     if (dragPayload.kind === "new") {
       if (dataArr[r].length >= PER_ROW) { warnOnce(t("rowFull")); dragPayload = null; return; }
@@ -1077,6 +1114,7 @@
           if (!img.parentNode) el.insertBefore(img, el.firstChild ? el.firstChild.nextSibling : null);
         };
         el.addEventListener("click", function() { dataRows[r].splice(i, 1); refreshAll(); });
+        el.dataset.idx = String(i);
         el.draggable = !isMobileLayout();
         el.addEventListener("dragstart", function(e) {
           if (isMobileLayout()) { e.preventDefault(); e.stopPropagation(); return; }
@@ -1085,6 +1123,17 @@
           e.dataTransfer.effectAllowed = "move";
           e.dataTransfer.setData("text/plain", en.id);
           tipEl.classList.remove("show");
+        });
+        el.addEventListener("dragover", function(e) {
+          if (isMobileLayout() || !dragPayload) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = (dragPayload.kind === "move") ? "move" : "copy";
+          rowEl.classList.add("drop-hover");
+          el.classList.add("drop-replace");
+        });
+        el.addEventListener("dragleave", function(e) {
+          if (!el.contains(e.relatedTarget)) el.classList.remove("drop-replace");
         });
         bindTooltip(el, function() { return skill; });
         rowEl.appendChild(el);
